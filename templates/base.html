@@ -1,0 +1,44 @@
+{% load static %}
+<!doctype html><html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Hello Greeting{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{% static 'images/greeting-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261104-photo">
+  {% block extra_head %}{% endblock %}
+</head><body class="{% block body_class %}{% endblock %}">
+  {% if test_site %}<div class="test-site-banner" role="note">{{ test_site_label }}</div>{% endif %}
+  {% block navigation %}
+  <a class="skip-link" href="#home">跳转到正文</a>
+  <nav class="nav" aria-label="主导航">
+    <a class="brand" href="{% url 'pet:home' %}" aria-label="Hello Greeting 首页"><img class="brand-logo" src="{% static 'images/greeting-logo.png' %}" alt="小狗和小猫向你打招呼" width="1536" height="1024"></a>
+    <div class="nav-links">
+    <a href="{% url 'pet:home' %}" {% if request.resolver_match.url_name == 'home' %}aria-current="page"{% endif %}>首页</a>
+    <a href="{% url 'pet:pet_list' %}" {% if request.resolver_match.url_name == 'pet_list' or request.resolver_match.url_name == 'pet_detail' %}aria-current="page"{% endif %}>发现宠物</a>
+    <a href="{% url 'pet:match' %}" {% if request.resolver_match.url_name == 'match' %}aria-current="page"{% endif %}>测测你的理想萌宠</a>
+    {% if user.is_authenticated %}
+      <a href="{% url 'pet:my_applications' %}" {% if request.resolver_match.url_name == 'my_applications' %}aria-current="page"{% endif %}>我的申请</a>
+      <a href="{% url 'pet:feedback' %}" {% if request.resolver_match.url_name == 'feedback' %}aria-current="page"{% endif %}>反馈</a>
+      {% if user.is_staff %}<a href="{% url 'pet:console_dashboard' %}">后台管理</a>{% endif %}
+      <form method="post" action="{% url 'pet:logout' %}">
+        {% csrf_token %}<button class="nav-account" type="submit">退出</button>
+      </form>
+    {% else %}
+      <a class="nav-account" href="{% url 'pet:login' %}" {% if request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'register' %}aria-current="page"{% endif %}>注册/登录</a>
+    {% endif %}
+    </div>
+  </nav>
+  {% endblock %}
+  <main class="{% block main_class %}container{% endblock %}" id="home">
+    {% if messages %}
+      <div class="messages" aria-live="polite">
+        {% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer"><p>Hello Greeting</p><p>它们在这儿等待你的到来</p></footer>
+  <script src="{% static 'vendor/jquery-3.7.1.min.js' %}"></script>
+  <script src="{% static 'js/site.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body></html>

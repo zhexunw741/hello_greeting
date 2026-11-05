@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html><html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}后台管理{% endblock %} · Hello Greeting</title>
+  <link rel="icon" type="image/png" href="{% static 'images/greeting-logo.png' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=20261104-photo">
+  <link rel="stylesheet" href="{% static 'css/console.css' %}?v=20261104-photo">
+</head><body class="console">
+  {% if test_site %}<div class="test-site-banner" role="note">{{ test_site_label }}</div>{% endif %}
+  <a class="skip-link" href="#console-main">跳转到正文</a>
+  <aside class="console-sidebar">
+    <a class="console-brand" href="{% url 'pet:console_dashboard' %}">
+      <img src="{% static 'images/greeting-logo.png' %}" alt="" width="1536" height="1024">
+      <span>后台管理</span>
+    </a>
+    <nav class="console-nav" aria-label="后台导航">
+      <a href="{% url 'pet:console_dashboard' %}" {% if section == 'dashboard' %}aria-current="page"{% endif %}><span class="console-nav__icon" aria-hidden="true">◎</span>概览</a>
+      <a href="{% url 'pet:console_users' %}" {% if section == 'users' %}aria-current="page"{% endif %}><span class="console-nav__icon" aria-hidden="true">☺</span>用户管理</a>
+      <a href="{% url 'pet:console_pets' %}" {% if section == 'pets' %}aria-current="page"{% endif %}><span class="console-nav__icon" aria-hidden="true">✿</span>宠物上下架</a>
+      <a href="{% url 'pet:console_applications' %}" {% if section == 'applications' %}aria-current="page"{% endif %}><span class="console-nav__icon" aria-hidden="true">✓</span>申请审核</a>
+    </nav>
+    <div class="console-sidebar__foot">
+      <a href="{% url 'pet:home' %}">← 返回网站</a>
+      {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Django 原始后台</a>{% endif %}
+    </div>
+  </aside>
+  <div class="console-body">
+    <header class="console-topbar">
+      <p class="console-topbar__title">{% block heading %}后台管理{% endblock %}</p>
+      <div class="console-account">
+        <span class="role-badge role-badge--{% if user.is_superuser %}superuser{% else %}admin{% endif %}">{% if user.is_superuser %}超级管理员{% else %}管理员{% endif %}</span>
+        <span>{{ user.username }}</span>
+        <form method="post" action="{% url 'pet:logout' %}">{% csrf_token %}<button class="btn-ghost" type="submit">退出后台</button></form>
+      </div>
+    </header>
+    <main class="console-main" id="console-main">
+      {% if messages %}
+        <div class="messages" aria-live="polite">
+          {% for message in messages %}<p class="notice {{ message.tags }}">{{ message }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+  <script src="{% static 'js/console.js' %}"></script>
+</body></html>

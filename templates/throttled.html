@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}请稍后再试 · Hello Greeting{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <header class="form-intro"><p class="eyebrow">HELLO GREETING</p><h1>登录尝试过多</h1>
+    <p>为保护账号安全，暂时不能继续登录。请约 {{ minutes }} 分钟后再试。</p>
+    <a class="text-link" href="{% url 'pet:pet_list' %}">先看看小伙伴 →</a></header>
+</div>
+{% endblock %}

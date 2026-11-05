@@ -1,0 +1,16 @@
+<div class="pagination-wrap">
+  <p class="pagination-summary">共 {{ paginator.count }} 只{% if paginator.count %} · 当前 {{ page_obj.start_index }}–{{ page_obj.end_index }} 只{% endif %} · 每页最多 20 只</p>
+  <nav class="pagination" aria-label="宠物列表分页">
+    {% if page_obj.has_previous %}
+      <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}#pets" rel="prev">上一页</a>
+    {% else %}<span aria-disabled="true">上一页</span>{% endif %}
+    {% for number in page_range %}
+      {% if number == paginator.ELLIPSIS %}<span class="pagination-gap" aria-label="省略页码">…</span>
+      {% elif number == page_obj.number %}<span aria-current="page" aria-label="第 {{ number }} 页">{{ number }}</span>
+      {% else %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}#pets" aria-label="第 {{ number }} 页">{{ number }}</a>{% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+      <a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}#pets" rel="next">下一页</a>
+    {% else %}<span aria-disabled="true">下一页</span>{% endif %}
+  </nav>
+</div>

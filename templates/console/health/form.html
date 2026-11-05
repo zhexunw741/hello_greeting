@@ -1,0 +1,33 @@
+{% extends "console/base.html" %}
+{% block title %}{% if mode == "create" %}新增健康记录{% else %}修订健康记录{% endif %}{% endblock %}
+{% block heading %}健康记录{% endblock %}
+{% block content %}
+{% if mode == "create" %}
+  <a class="back-link" href="{% url 'pet:console_health_list' pet.pk %}">← 返回{{ pet.name }}的健康记录</a>
+{% else %}
+  <a class="back-link" href="{% url 'pet:console_health_detail' record.pk %}">← 返回记录详情</a>
+{% endif %}
+<section class="panel" aria-labelledby="health-form-heading">
+  <div class="panel__head"><h2 id="health-form-heading">{% if mode == "create" %}为 {{ pet.name }} 新增健康记录{% else %}修订 {{ record.get_event_type_display }} #{{ record.pk }}（当前第 {{ current.version }} 版）{% endif %}</h2></div>
+  {% if mode == "revise" %}<p class="notice">修订会生成新版本，旧版本保留可查；新版本需要另一名管理员重新核验，保留的附件也会重置为“未开放给申请人”。事件类型不能修改。</p>{% endif %}
+  <form class="stacked-form" method="post" enctype="multipart/form-data" action="{% if mode == 'create' %}{% url 'pet:console_health_new' pet.pk %}{% else %}{% url 'pet:console_health_revise' record.pk %}{% endif %}">{% csrf_token %}
+    {% if form.non_field_errors %}<div class="notice is-error" role="alert">{% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+    {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+    <div class="form-grid">
+      {% for field in form.visible_fields %}
+        <div class="form-field{% if field.name in 'summary internal_note files change_reason retained_attachment_ids institution_name' %} form-field--wide{% endif %}">
+          {% if field.name == "date_unknown" %}
+            <label class="check-line" for="{{ field.id_for_label }}">{{ field }} {{ field.label }}</label>
+          {% else %}
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+          {% endif %}
+          {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+          {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        </div>
+      {% endfor %}
+    </div>
+    <button type="submit">{% if mode == "create" %}保存记录{% else %}保存新版本{% endif %}</button>
+  </form>
+</section>
+{% endblock %}

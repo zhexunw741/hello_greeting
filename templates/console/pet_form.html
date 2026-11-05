@@ -1,0 +1,66 @@
+{% extends "console/base.html" %}
+{% block title %}{% if pet %}编辑 {{ pet.name }}{% else %}新增宠物{% endif %}{% endblock %}
+{% block heading %}宠物上下架{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:console_pets' %}">← 返回宠物列表</a>
+<div class="console-columns console-columns--wide">
+  <section class="panel" aria-labelledby="pet-form-heading">
+    <div class="panel__head"><h2 id="pet-form-heading">{% if pet %}编辑 {{ pet.name }}{% else %}新增宠物{% endif %}</h2>{% if pet %}<span class="pet-status pet-status--{{ pet.status }}">{{ pet.get_status_display }}</span>{% endif %}</div>
+    <form class="stacked-form pet-form" method="post" enctype="multipart/form-data">{% csrf_token %}
+      {{ form.non_field_errors }}
+      <div class="form-grid">
+        {% for field in form %}
+          <div class="form-field{% if field.name == 'description' or field.name == 'personality' or field.name == 'health_status' or field.name == 'image' or field.name == 'video' %} form-field--wide{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}<span class="helptext">{{ field.help_text }}</span>{% endif %}
+            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if not pet %}<label class="check-line"><input type="checkbox" name="start_offline" value="1"> 先保存为已下架，稍后再上架</label>{% endif %}
+      <button type="submit">{% if pet %}保存修改{% else %}新增宠物{% endif %}</button>
+    </form>
+  </section>
+
+  {% if pet %}
+  <div class="stack">
+    <section class="panel" aria-labelledby="shelf-heading">
+      <div class="panel__head"><h2 id="shelf-heading">上下架</h2></div>
+      <div class="pet-preview">{% include "pet_photo.html" with pet=pet only %}</div>
+      {% if pet.status == "adopted" %}
+        <p class="notice">已领养的宠物不在前台展示，也不能重新上架。</p>
+      {% elif pet.status == "reserved" %}
+        <p class="notice">已为通过审核的申请人预留，等待交接；在“申请审核”中确认交接完成或取消预留。</p>
+      {% else %}
+        <form method="post" action="{% url 'pet:console_pet_listing' %}">{% csrf_token %}
+          <input type="hidden" name="pet_ids" value="{{ pet.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% if pet.status == "available" %}
+            <p class="muted">当前在前台首页和发现页展示。</p>
+            <div class="action-row"><button class="btn-ghost btn-danger" name="action" value="unlist" data-confirm="确定下架 {{ pet.name }}？">下架</button><a class="btn-ghost" href="{% url 'pet:pet_detail' pet.pk %}" target="_blank" rel="noopener">查看前台页面</a></div>
+          {% else %}
+            <p class="muted">当前已下架，前台不展示，也不能提交新申请。</p>
+            <button name="action" value="list">上架</button>
+          {% endif %}
+        </form>
+      {% endif %}
+      <p class="muted small">Pet-ID：<strong>{{ pet.pet_code }}</strong>（生成后不可修改）</p>
+      {% if pet.import_key %}<p class="muted small">导入标识：{{ pet.import_key }}</p>{% endif %}
+    </section>
+    <section class="panel" aria-labelledby="pet-health-heading">
+      <div class="panel__head"><h2 id="pet-health-heading">健康记录</h2><a href="{% url 'pet:console_health_list' pet.pk %}">管理 →</a></div>
+      <p class="muted">录入、修订、核验、附件与访问日志。录入者不能核验自己提交的版本。</p>
+      <a class="btn-ghost" href="{% url 'pet:console_health_new' pet.pk %}">新增健康记录</a>
+    </section>
+    <section class="panel" aria-labelledby="pet-apps-heading">
+      <div class="panel__head"><h2 id="pet-apps-heading">申请记录</h2><a href="{% url 'pet:console_applications' %}">审核 →</a></div>
+      <ul class="mini-list">
+        {% for item in applications %}
+          <li><span><a href="{% url 'pet:console_user_edit' item.user.pk %}">{{ item.user.username }}</a> <span class="muted">{{ item.create_time|date:"Y-m-d" }}</span></span><span class="status status--{{ item.status }}">{{ item.get_status_display }}</span></li>
+        {% empty %}<li class="muted">暂无申请</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

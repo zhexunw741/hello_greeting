@@ -1,0 +1,24 @@
+<section class="detail-section health-records" aria-labelledby="health-heading">
+  <h2 id="health-heading">健康记录</h2>
+  <p class="health-id">Pet-ID <strong>{{ pet.pet_code }}</strong>{% if show_summary_link %} · <a href="{% url 'pet:pet_health_summary' pet.pet_code %}">可分享的健康摘要</a>{% endif %}</p>
+  {% if events %}
+    <ul class="health-events">
+      {% for item in events %}
+        <li class="health-event">
+          <div class="health-event__head"><strong>{{ item.event }}</strong><span class="health-state health-state--{{ item.state }}">{{ item.state_label }}</span></div>
+          <p class="health-event__meta">{% if item.occurred_on %}{{ item.occurred_on|date:"Y-m-d" }}{% else %}日期未知{% endif %} · {{ item.source }} · {{ item.institution|default:"机构未知" }} · 第 {{ item.version }} 版</p>
+          {% for file in item.downloads %}<a class="health-event__download" href="{% url 'pet:health_attachment' file.pk %}">下载附件（{{ file.kind }}）</a>{% endfor %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="health-empty">暂无健康记录，状态：未知。</p>
+  {% endif %}
+  <p class="health-disclaimer">{{ disclaimer }}</p>
+  <div class="health-legacy">
+    <h3>旧资料（来源未知、未核验）</h3>
+    <p>{% for label, value in legacy %}{{ label }}：{{ value }}{% if not forloop.last %}；{% endif %}{% endfor %}</p>
+    {% if pet.health_status %}<p>旧描述：{{ pet.health_status }}</p>{% endif %}
+    <p class="muted">这些是早期展示资料中的勾选项，没有来源和日期，不代表已核验的医疗记录。</p>
+  </div>
+</section>

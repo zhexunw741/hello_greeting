@@ -1,0 +1,32 @@
+<article class="pet-card" aria-labelledby="pet-name-{{ pet.pk }}">
+  <a class="pet-card__photo-space" href="{% url 'pet:pet_detail' pet.pk %}" aria-label="查看{{ pet.name }}的详情">
+    {% include "pet_photo.html" with pet=pet only %}
+    <span class="pet-card__badge pet-card__badge--{{ pet.listing_type }}">{{ pet.get_listing_type_display }}</span>
+    {% if pet.grade %}<span class="grade-badge grade-badge--{{ pet.grade }}">{{ pet.get_grade_display }}</span>{% endif %}
+  </a>
+  <div class="pet-card__body">
+    <div class="pet-card__heading">
+      <h3 class="pet-card__name" id="pet-name-{{ pet.pk }}"><a href="{% url 'pet:pet_detail' pet.pk %}">{{ pet.name }}</a></h3>
+      <span class="pet-card__type">{{ pet.get_pet_type_display }} · {{ pet.get_gender_display }}</span>
+    </div>
+    <p class="pet-card__breed">{{ pet.breed|default:"品种待补充" }}</p>
+    <p class="pet-card__facts"><span>{{ pet.display_age }}</span>{% if pet.region %}<span>{{ pet.region }}</span>{% endif %}{% if not pet.grade %}<span>成色 待评估</span>{% endif %}</p>
+    <ul class="pet-card__tags" aria-label="性格">
+      {% for tag in pet.personality_tags|slice:":3" %}<li>{{ tag }}</li>{% empty %}<li class="is-empty">性格信息待补充</li>{% endfor %}
+    </ul>
+    {% if match_result %}
+      <div class="match-panel">
+        <p class="match-score"><strong>规则适配分 {{ match_result.score }}/100</strong><span>已知条件 {{ match_result.coverage.known }}/{{ match_result.coverage.total }}</span></p>
+        <ul class="match-reasons">{% for reason in match_result.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+        {% if "personality" in match_result.missing_fields %}<p class="match-missing">资料不足：性格</p>{% endif %}
+      </div>
+    {% endif %}
+    <div class="pet-card__footer">
+      <p class="pet-card__price{% if pet.listing_type == 'adoption' %} is-free{% endif %}">
+        {% if pet.listing_type == "purchase" %}{% if pet.price != None %}¥{{ pet.price|floatformat:"-2" }}{% else %}价格待定{% endif %}{% else %}免费领养{% endif %}
+        {% if pet.is_demo %}<span class="demo-label">演示资料</span>{% endif %}
+      </p>
+      <a class="pet-card__details" href="{% url 'pet:pet_detail' pet.pk %}">{% if match_result and pet.can_apply %}详情并申请{% else %}查看详情{% endif %}</a>
+    </div>
+  </div>
+</article>

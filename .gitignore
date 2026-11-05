@@ -1,0 +1,23 @@
+.env
+.idea/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+staticfiles/
+media/
+*.sqlite3
+*.log
+private_media/
+
+# Backups, local credentials and temporary artifacts
+backups/
+.stage1-build/
+*accounts*.json
+*.sql
+*.sql.gz
+*.pem
+*.key
+
+# Keep imported pet data and image assets local for the initial upload
+data/

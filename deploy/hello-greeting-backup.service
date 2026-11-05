@@ -1,0 +1,18 @@
+# 每日完整备份：停网站（停止写入）→ 备份数据库 + media + private_media → 保留策略预览（dry-run）→ 启动网站。
+# 失败时触发 hello-greeting-backup-failed.service 写系统日志；通知目标由负责人提供后再接入。
+[Unit]
+Description=Hello Greeting daily backup
+OnFailure=hello-greeting-backup-failed.service
+
+[Service]
+Type=oneshot
+# 备份卡住时 30 分钟后终止，ExecStopPost 仍会把网站启动回来。
+TimeoutStartSec=1800
+WorkingDirectory=/srv/hello_greeting
+EnvironmentFile=/srv/hello_greeting/.env
+UMask=0077
+ExecStartPre=/bin/systemctl stop hello-greeting.service
+ExecStart=/srv/hello_greeting/.venv/bin/python -m ops.backup --out-root /var/backups/hello-greeting
+# 默认只列出将删除的旧备份；负责人确认策略后再加 --execute。
+ExecStart=/srv/hello_greeting/.venv/bin/python -m ops.prune --out-root /var/backups/hello-greeting
+ExecStopPost=/bin/systemctl start hello-greeting.service

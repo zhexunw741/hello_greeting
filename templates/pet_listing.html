@@ -1,0 +1,6 @@
+<p class="pet-listing">
+  <span class="pet-listing__type pet-listing__type--{{ pet.listing_type }}">{{ pet.get_listing_type_display }}</span>
+  <span class="pet-listing__price">{% if pet.listing_type == "purchase" %}{% if pet.price != None %}¥{{ pet.price|floatformat:"-2" }}{% else %}价格待定{% endif %}{% else %}免费领养{% endif %}</span>
+  <span class="grade-badge grade-badge--{{ pet.grade|default:'none' }}">成色 · {{ pet.display_grade }}</span>
+  {% if pet.is_demo %}<span class="demo-label">演示资料</span>{% endif %}
+</p>

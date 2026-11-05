@@ -1,0 +1,11 @@
+{% if paginator.num_pages > 1 %}
+<nav class="pagination console-pagination" aria-label="分页">
+  {% if page_obj.has_previous %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">上一页</a>{% else %}<span aria-disabled="true">上一页</span>{% endif %}
+  {% for number in page_range %}
+    {% if number == paginator.ELLIPSIS %}<span class="pagination-gap">…</span>
+    {% elif number == page_obj.number %}<span aria-current="page">{{ number }}</span>
+    {% else %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ number }}">{{ number }}</a>{% endif %}
+  {% endfor %}
+  {% if page_obj.has_next %}<a href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">下一页</a>{% else %}<span aria-disabled="true">下一页</span>{% endif %}
+</nav>
+{% endif %}

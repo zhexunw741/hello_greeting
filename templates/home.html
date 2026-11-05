@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}hello greeting · 它们在这儿等待你的到来{% endblock %}
+{% block extra_head %}
+  <meta name="description" content="它们在这儿等待你的到来。认识这些等待一个家的小伙伴。">
+  <meta name="theme-color" content="#f6be8c">
+  <link rel="stylesheet" href="{% static 'css/home.css' %}?v=20261104-photo">
+{% endblock %}
+{% block body_class %}homepage{% endblock %}
+{% block main_class %}homepage-main{% endblock %}
+{% block content %}
+<section class="home-hero" aria-labelledby="page-title">
+  <div class="shell home-hero__inner">
+    <div class="home-hero__text">
+      <p class="home-hero__brand">hello greeting</p>
+      <h1 class="home-hero__title" id="page-title">每一只，都在等你<br>说一声你好</h1>
+      <p class="home-hero__intro">这里有 {{ paginator.count }} 只猫咪和狗狗的资料，有的可以免费领养，有的是购买展示。慢慢看，或者回答四个问题，看看哪只更合你的偏好。</p>
+      <div class="home-hero__actions">
+        <a class="btn" href="{% url 'pet:pet_list' %}">浏览全部 {{ paginator.count }} 只<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-quiet" href="{% url 'pet:match' %}">测测你的理想萌宠</a>
+      </div>
+      <ul class="home-chips" aria-label="按分类浏览">
+        {% for item in categories %}
+          <li><a href="{% url 'pet:pet_list' %}?{{ item.query }}#pets">{{ item.label }} <span>{{ item.total }} 只</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% if hero_pets %}
+      <ul class="home-arches home-arches--{{ hero_pets|slice:":3"|length }}" aria-label="部分小伙伴">
+        {% for pet in hero_pets|slice:":3" %}
+          <li class="home-arch">
+            <a class="home-arch__frame" href="{% url 'pet:pet_detail' pet.pk %}" aria-label="查看{{ pet.name }}的详情">
+              {% include "pet_photo.html" with pet=pet only %}
+            </a>
+            <p class="home-arch__tag" aria-hidden="true"><strong>{{ pet.name }}</strong><span>{{ pet.breed|default:pet.get_pet_type_display }} · {{ pet.display_age }}{% if pet.region %} · {{ pet.region }}{% endif %}</span></p>
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>
+
+<section class="pets-section shell" id="pets" aria-labelledby="pets-heading">
+  <div class="pets-section__heading">
+    <div>
+      <h2 id="pets-heading">今天在等你的小伙伴</h2>
+      <p>共 {{ paginator.count }} 只小伙伴，按上架时间排列。</p>
+    </div>
+    <a class="pets-section__filter" href="{% url 'pet:pet_list' %}">按条件筛选</a>
+  </div>
+  <ul class="pet-grid">
+  {% for pet in pets %}
+    <li>
+      {% include "pet_card.html" with pet=pet only %}
+    </li>
+  {% empty %}
+    <li class="pets-empty">暂时没有符合条件的宠物。新资料上架后会显示在这里。</li>
+  {% endfor %}
+  </ul>
+  {% include "pagination.html" %}
+</section>
+
+<section class="home-match shell" aria-labelledby="match-heading">
+  <div class="home-match__band">
+    <div class="home-match__text">
+      <p class="home-match__hello" aria-hidden="true">hello?</p>
+      <h2 id="match-heading">不知道先认识谁？</h2>
+      <p>回答四个问题，按类型和性格偏好打分。分数只说明资料与偏好的吻合程度，不代表领养成功概率。</p>
+      <a class="btn btn-apricot" href="{% url 'pet:match' %}">测测你的理想萌宠<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <ol class="home-match__steps" aria-label="四个问题">
+      <li>你想了解猫咪还是狗狗？</li>
+      <li>更喜欢安静还是活泼的性格？</li>
+      <li>你的养宠经验</li>
+      <li>每天可投入的照护时间</li>
+    </ol>
+  </div>
+</section>
+{% endblock %}

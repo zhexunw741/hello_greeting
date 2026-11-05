@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}申请领养 {{ pet.name }} · Hello Greeting{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:pet_detail' pet.pk %}">← 返回宠物详情</a>
+<div class="form-layout">
+  <header class="form-intro"><h1>申请领养 {{ pet.name }}</h1><p>请填写真实的照顾计划。提交后可在“我的申请”查看审核结果。</p>
+    <div class="apply-summary">{% include "pet_photo.html" with pet=pet only %}<p>{{ pet.breed|default:pet.get_pet_type_display }} · {{ pet.display_age }} · {{ pet.get_gender_display }}</p></div>
+  </header>
+  <div class="form-column">
+    {% if not pet.can_apply %}<p class="notice">该宠物已不可申请，请查看其他宠物。</p>
+    {% else %}<form class="form-panel" method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">提交申请</button></form>{% endif %}
+  </div>
+</div>
+{% endblock %}

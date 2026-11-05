@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}{{ pet.name }} · Hello Greeting{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:pet_list' %}">← 返回宠物列表</a>
+<article class="pet-detail">
+  <div class="detail-media">
+    {% include "pet_photo.html" with pet=pet size="detail" only %}
+    {% if pet.source_data.image_source %}<p class="muted"><a href="{{ pet.source_data.image_source }}" target="_blank" rel="noopener noreferrer">图片素材来源</a>{% if pet.is_demo %} · 示意照片{% endif %}</p>{% endif %}
+    {% if pet.display_video_url %}
+      <div class="pet-video">
+        <video src="{{ pet.display_video_url }}" data-pet-video controls playsinline preload="metadata">你的浏览器暂不支持视频播放。</video>
+        <p class="muted" hidden>视频暂时无法播放，请稍后再试。</p>
+      </div>
+    {% else %}<p class="muted">这只宠物暂时没有可播放的视频</p>{% endif %}
+    {% if pet.video_source_url %}<p class="muted"><a href="{{ pet.video_source_url }}" target="_blank" rel="noopener noreferrer">视频素材来源</a></p>{% endif %}
+  </div>
+  <div class="detail-info">
+    <div class="detail-title"><h1>{{ pet.name }}</h1><p>{{ pet.display_age }}</p></div>
+    {% include "pet_listing.html" with pet=pet only %}
+    <dl class="detail-facts">
+      <div><dt>分类</dt><dd><a href="{% url 'pet:pet_list' %}?pet_type={{ pet.pet_type }}#pets">{{ pet.get_pet_type_display }}</a> · {{ pet.get_listing_type_display }}</dd></div>
+      <div><dt>品种</dt><dd>{% if pet.breed %}<a href="{% url 'pet:pet_list' %}?breed={{ pet.breed|urlencode }}#pets">{{ pet.breed }}</a>{% else %}品种待补充{% endif %}</dd></div>
+      <div><dt>价值</dt><dd>{% if pet.listing_type == "purchase" %}{% if pet.price != None %}¥{{ pet.price|floatformat:"-2" }}{% else %}价格待定{% endif %}{% else %}免费领养{% endif %}</dd></div>
+      <div><dt>成色</dt><dd>{{ pet.display_grade }}{% if pet.grade and pet.is_demo %}<span class="muted">（示意）</span>{% endif %}</dd></div>
+      <div><dt>性别 · 年龄</dt><dd>{{ pet.get_gender_display }} · {{ pet.display_age }}</dd></div>
+      <div><dt>地区</dt><dd>{{ pet.region|default:"待补充" }}</dd></div>
+    </dl>
+    {% if pet.description %}<p>{{ pet.description }}</p>{% endif %}
+    <p class="sr-only">性格：{{ pet.personality|default:"性格信息待补充" }}</p>
+    <div class="detail-tags" aria-hidden="true">{% for tag in pet.personality_tags %}<span>{{ tag }}</span>{% empty %}<span>性格信息待补充</span>{% endfor %}</div>
+    {% include "health_events.html" with show_summary_link=True %}
+    {% if pet.is_demo and pet.source_data.rating %}
+      <section class="detail-section" aria-labelledby="reviews-heading"><h2 id="reviews-heading">演示评分与评价</h2><p>演示评分：{{ pet.source_data.rating }}</p><ul class="review-list">{% for review in pet.demo_reviews %}<li>{{ review }}</li>{% endfor %}</ul></section>
+    {% endif %}
+    <div class="detail-action">
+      {% if application %}<p class="notice">你的申请状态：{{ application.get_status_display }}</p><a class="btn" href="{% url 'pet:my_applications' %}">查看我的申请</a>
+      {% elif pet.is_demo %}<p class="notice">这是演示资料，仅供浏览体验，暂不接受实际申请或购买。</p>
+      {% elif pet.listing_type == "purchase" %}<p class="notice">购买资料展示，购买服务暂未开放。</p>
+      {% elif pet.can_apply %}<a class="btn" href="{% url 'pet:adoption_apply' pet.pk %}">申请领养</a>
+      {% elif pet.status == "offline" %}<p class="notice">已下架，暂停申请</p>
+      {% elif pet.status == "reserved" %}<p class="notice">已预留，等待交接</p>
+      {% else %}<p class="notice">已领养，暂停申请</p>{% endif %}
+    </div>
+  </div>
+</article>
+{% endblock %}

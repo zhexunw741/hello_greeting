@@ -1,0 +1,147 @@
+/*
+      hello greeting 首页布局。Logo 使用同目录中用户提供的 PNG 原图。
+      pet-grid 展示 Django 查询得到的可申请宠物资料。
+      内嵌字体：Latin Modern Roman Bold Italic / GUST Font License。
+      Copyright 2003, 2009 B. Jackowski and J. M. Nowacki (on behalf of TeX users groups).
+% This is version 1.0, dated 22 June 2009, of the GUST Font License.
+% (GUST is the Polish TeX Users Group, http://www.gust.org.pl)
+%
+% For the most recent version of this license see
+% http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+% or
+% http://tug.org/fonts/licenses/GUST-FONT-LICENSE.txt
+%
+% This work may be distributed and/or modified under the conditions
+% of the LaTeX Project Public License, either version 1.3c of this
+% license or (at your option) any later version.
+%
+% Please also observe the following clause:
+% 1) it is requested, but not legally required, that derived works be
+%    distributed only after changing the names of the fonts comprising this
+%    work and given in an accompanying "manifest", and that the
+%    files comprising the Work, as listed in the manifest, also be given
+%    new names. Any exceptions to this request are also given in the
+%    manifest.
+%
+%    We recommend the manifest be given in a separate file named
+%    MANIFEST-<fontid>.txt, where <fontid> is some unique identification
+%    of the font family. If a separate "readme" file accompanies the Work,
+%    we recommend a name of the form README-<fontid>.txt.
+%
+% The latest version of the LaTeX Project Public License is in
+% http://www.latex-project.org/lppl.txt and version 1.3c or later
+% is part of all distributions of LaTeX version 2006/05/20 or later.
+
+    */
+
+    @font-face {
+      font-family: "Greeting Display";
+      src: url("../fonts/greeting-display.otf") format("opentype");
+      font-weight: 700;
+      font-style: italic;
+      font-display: swap;
+    }
+
+/* Home (2026-10-29 暖色重设计): apricot hero joined to the nav, brand script, three arch photo windows,
+   arch-topped cards below, caramel match band. Card photos stay at most 180px (site.css). */
+.homepage { background: var(--paper); }
+.homepage-main { min-height: calc(100vh - 84px); }
+.shell { width: min(1280px, calc(100% - 80px)); margin-inline: auto; }
+.homepage .messages { width: min(1280px, calc(100% - 32px)); margin: 16px auto; }
+
+.home-hero { overflow: hidden; background: var(--apricot); }
+.home-hero__inner { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px; padding: 32px 0 104px; }
+.home-hero__text { flex: 1 1 480px; min-width: 0; }
+.home-hero__brand { margin: 0 0 18px; color: var(--apricot-ink); font-family: "Greeting Display", Georgia, serif; font-size: clamp(56px, 7vw, 100px); font-style: italic; font-weight: 700; line-height: .92; letter-spacing: -.045em; white-space: nowrap; }
+.home-hero__title { margin: 0 0 20px; color: var(--ink); font-size: clamp(36px, 4.4vw, 62px); font-weight: 900; line-height: 1.16; letter-spacing: -.02em; }
+.home-hero__intro { max-width: 30em; margin: 0 0 32px; color: #4a2e1f; font-size: 18px; }
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 28px; }
+.home-hero__actions .btn { gap: 10px; min-height: 56px; padding: 0 30px; font-size: 17px; font-weight: 800; }
+
+.home-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.home-chips a { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color .15s ease; }
+.home-chips a span { font-weight: 800; }
+.home-chips a:hover { background: rgba(255, 255, 255, .45); }
+.home-hero :focus-visible { outline-color: var(--ink); }
+
+.home-arches { position: relative; flex: 1 1 480px; min-width: 0; max-width: 600px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 0; list-style: none; }
+.home-arch { position: absolute; aspect-ratio: 3 / 4; }
+.home-arch__frame { display: block; width: 100%; height: 100%; overflow: hidden; border: 6px solid white; border-radius: 999px 999px 28px 28px; background: white; }
+.home-arch .pet-photo-frame { height: 100%; aspect-ratio: auto; border-radius: 0; }
+.home-arch .pet-photo { transition: transform .4s ease; }
+.home-arch__tag { position: absolute; display: flex; flex-direction: column; max-width: 90%; margin: 0; padding: 8px 14px 9px; border-radius: 16px; background: var(--green); color: white; font-size: 12px; line-height: 1.35; white-space: nowrap; }
+.home-arch__tag strong { font-size: 16px; }
+.home-arch__tag span { overflow: hidden; color: #f6e7d8; text-overflow: ellipsis; }
+/* 1 = bottom-left, 2 = large on the right, 3 = small top-left */
+.home-arches--3 .home-arch:nth-child(1), .home-arches--2 .home-arch:nth-child(1) { left: 14%; bottom: 0; width: 40%; z-index: 2; }
+.home-arches--3 .home-arch:nth-child(2), .home-arches--2 .home-arch:nth-child(2) { right: 2%; top: 0; width: 56%; z-index: 1; }
+.home-arches--3 .home-arch:nth-child(3) { left: 2%; top: 4%; width: 34%; z-index: 0; }
+.home-arches--1 .home-arch { left: 20%; top: 0; width: 60%; }
+.home-arch:nth-child(1) .home-arch__tag { left: -14%; bottom: 8%; }
+.home-arch:nth-child(2) .home-arch__frame { border-width: 8px; border-radius: 999px 999px 36px 36px; }
+.home-arch:nth-child(2) .home-arch__tag { right: 6%; bottom: 10%; background: white; color: var(--ink); box-shadow: 0 10px 30px rgba(58, 36, 24, .18); }
+.home-arch:nth-child(2) .home-arch__tag strong { font-size: 18px; }
+.home-arch:nth-child(2) .home-arch__tag span { color: var(--muted); font-size: 13px; }
+.home-arch:nth-child(3) .home-arch__tag { display: none; }
+.home-arches--1 .home-arch .home-arch__tag { left: 50%; bottom: -14px; transform: translateX(-50%); }
+
+.pets-section { padding: 96px 0 64px; }
+.pets-section__heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 40px; }
+.pets-section__heading h2 { margin: 0 0 6px; font-size: 44px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
+.pets-section__heading p { margin: 0; color: var(--muted); }
+.pets-section__filter { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--ink); border-radius: 999px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.pets-section__filter:hover { background: var(--cream); }
+.homepage .pet-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
+
+.home-match { padding-bottom: 96px; }
+.home-match__band { display: flex; flex-wrap: wrap; align-items: center; gap: 40px 64px; padding: 64px; border-radius: 40px; background: var(--green); color: white; }
+.home-match__text { flex: 1 1 420px; min-width: 0; }
+.home-match__hello { margin: 0 0 8px; color: var(--apricot); font-family: "Greeting Display", Georgia, serif; font-size: 44px; font-style: italic; font-weight: 700; line-height: 1; }
+.home-match__text h2 { margin: 0 0 16px; color: white; font-size: 44px; font-weight: 900; line-height: 1.2; letter-spacing: -.02em; }
+.home-match__text p:not(.home-match__hello) { max-width: 28em; margin: 0 0 32px; color: #f6e7d8; font-size: 17px; }
+.btn-apricot { gap: 10px; min-height: 56px; padding: 0 30px; border-color: var(--apricot); background: var(--apricot); color: var(--ink); font-size: 17px; font-weight: 800; }
+.btn-apricot:hover { border-color: #f9cfa8; background: #f9cfa8; }
+.home-match :focus-visible { outline-color: var(--apricot); }
+.home-match__steps { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.home-match__steps li { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 20px; background: #7c4f33; font-size: 17px; font-weight: 600; counter-increment: step; }
+.home-match__steps li::before { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--apricot); color: var(--ink); font-weight: 900; content: counter(step); }
+
+@media (hover: hover) {
+  .home-arch__frame:hover .pet-photo { transform: scale(1.04); }
+}
+@media (max-width: 1100px) {
+  .homepage .pet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .shell { width: calc(100% - 40px); }
+  .homepage .pet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 16px; }
+  .home-match__band { padding: 40px 32px; border-radius: 32px; }
+}
+@media (max-width: 600px) {
+  .home-hero__inner { gap: 36px; padding: 20px 0 56px; }
+  .home-hero__brand { margin-bottom: 14px; font-size: 14vw; }
+  .home-hero__intro { margin-bottom: 24px; font-size: 16px; }
+  .home-hero__actions { flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .home-hero__actions .btn { width: 100%; }
+  .home-arch__frame { border-width: 5px; }
+  .home-arch:nth-child(2) .home-arch__frame { border-width: 6px; }
+  .home-arch:nth-child(1) .home-arch__tag { left: -8%; }
+  .home-arch__tag { padding: 6px 10px 7px; font-size: 11px; }
+  .home-arch__tag strong, .home-arch:nth-child(2) .home-arch__tag strong { font-size: 14px; }
+  .home-arch:nth-child(2) .home-arch__tag span { font-size: 11px; }
+  .pets-section { padding: 56px 0 48px; }
+  .pets-section__heading { margin-bottom: 28px; }
+  .pets-section__heading h2 { font-size: 30px; }
+  .homepage .pet-grid { grid-template-columns: minmax(0, 1fr); }
+  .home-match { padding-bottom: 48px; }
+  .home-match__band { padding: 32px 24px; }
+  .home-match__hello { font-size: 38px; }
+  .home-match__text h2 { font-size: 30px; }
+  .home-match__text p:not(.home-match__hello) { margin-bottom: 24px; font-size: 15px; }
+  .home-match__steps li { gap: 12px; padding: 12px 14px; font-size: 15px; }
+  .home-match__steps li::before { width: 30px; height: 30px; }
+  .btn-apricot { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-arch__frame:hover .pet-photo { transform: none; }
+}

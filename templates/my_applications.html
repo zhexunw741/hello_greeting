@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}我的申请 · Hello Greeting{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>我的申请</h1><p>在这里查看你的申请记录和审核进度。</p></div><a class="text-link" href="{% url 'pet:pet_list' %}">继续发现宠物 →</a></header>
+<div class="application-list">
+{% for item in applications %}
+  <article class="application-card">
+    <a class="pet-card__photo-space" href="{% url 'pet:pet_detail' item.pet.pk %}" aria-label="查看{{ item.pet.name }}的详情">{% include "pet_photo.html" with pet=item.pet only %}</a>
+    <div>
+      <div class="application-heading"><h2><a href="{% url 'pet:pet_detail' item.pet.pk %}">{{ item.pet.name }}</a></h2><span class="status status--{{ item.status }}">{{ item.get_status_display }}</span></div>
+      <time datetime="{{ item.create_time|date:'c' }}">{{ item.create_time|date:"Y-m-d H:i" }}</time>
+      <p>申请理由：{{ item.reason|linebreaksbr }}</p>{% if item.experience %}<p>养宠经验：{{ item.experience }}</p>{% endif %}
+      {% if item.status == "pending" %}<p class="muted">申请已收到，请等待管理员审核。</p>
+      {% elif item.status == "approved" %}<p>你的申请已通过，宠物已为你预留，请与工作人员确认交接安排。</p>
+      {% elif item.status == "completed" %}<p>交接已完成，感谢你给它一个家。</p>
+      {% elif item.status == "cancelled" %}<p class="muted">申请已取消。</p>
+      {% else %}<p class="muted">本次申请未通过，你可以继续了解其他宠物。</p>{% endif %}
+      {% with log=item.last_log %}{% if log and log.from_status %}
+        <p class="application-log">处理时间：<time datetime="{{ log.create_time|date:'c' }}">{{ log.create_time|date:"Y-m-d H:i" }}</time>{% if log.note %} · 说明：{{ log.note }}{% endif %}</p>
+      {% endif %}{% endwith %}
+      {% if item.status == "pending" or item.status == "approved" %}
+        <details class="application-cancel">
+          <summary>取消申请</summary>
+          <form method="post" action="{% url 'pet:application_cancel' item.pk %}">{% csrf_token %}
+            <label for="cancel-note-{{ item.pk }}">取消原因（选填）</label>
+            <input id="cancel-note-{{ item.pk }}" name="note" maxlength="500">
+            <button class="btn-secondary" type="submit">确认取消</button>
+          </form>
+          {% if item.status == "approved" %}<p class="muted small">取消后宠物会重新开放给其他人申请。</p>{% endif %}
+        </details>
+      {% endif %}
+    </div>
+  </article>
+{% empty %}<div class="empty-state"><p>你还没有提交申请</p><a class="btn" href="{% url 'pet:pet_list' %}">发现宠物</a></div>{% endfor %}
+</div>
+{% endblock %}

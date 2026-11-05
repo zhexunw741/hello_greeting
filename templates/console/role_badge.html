@@ -1,0 +1,1 @@
+<span class="badge-group">{% if person.is_superuser %}<span class="role-badge role-badge--superuser">超级管理员</span>{% elif person.is_staff %}<span class="role-badge role-badge--admin">管理员</span>{% else %}<span class="role-badge">普通用户</span>{% endif %}{% if not person.is_active %}<span class="role-badge role-badge--disabled">已禁用</span>{% endif %}</span>

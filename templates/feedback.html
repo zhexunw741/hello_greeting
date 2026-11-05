@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}反馈与评分 · Hello Greeting{% endblock %}
+{% block content %}
+<div class="form-layout">
+  <header class="form-intro"><p class="eyebrow">HELLO GREETING</p><h1>反馈与评分</h1><p>请用 1～10 分表达推荐意愿，并告诉我们你的体验。</p></header>
+  <div class="form-column">
+    <form class="form-panel" id="feedback-form" method="post" action="{% url 'pet:feedback' %}">{% csrf_token %}{{ form.as_p }}<button type="submit">提交反馈</button></form>
+    <p id="feedback-msg" role="status" aria-live="polite"></p><noscript><p>请启用浏览器 JavaScript 后提交反馈。</p></noscript>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/feedback.js' %}"></script>{% endblock %}

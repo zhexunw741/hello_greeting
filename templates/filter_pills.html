@@ -1,0 +1,9 @@
+<fieldset class="filter-group">
+  <legend>{{ legend }}</legend>
+  <div class="pill-group">
+    <label class="pill"><input type="radio" name="{{ name }}" value="" {% if not current %}checked{% endif %}><span>{{ all_label|default:"不限" }}</span></label>
+    {% for key, label in options %}
+      <label class="pill"><input type="radio" name="{{ name }}" value="{{ key }}" {% if current == key %}checked{% endif %}><span>{{ label }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>

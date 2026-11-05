@@ -1,0 +1,96 @@
+{% extends "console/base.html" %}
+{% block title %}{{ record.get_event_type_display }} #{{ record.pk }}{% endblock %}
+{% block heading %}健康记录{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:console_health_list' pet.pk %}">← 返回{{ pet.name }}的健康记录</a>
+{% if error %}<p class="notice is-error" role="alert">{{ error }}</p>{% endif %}
+<div class="console-columns console-columns--wide">
+  <div class="stack">
+    <section class="panel" aria-labelledby="record-heading">
+      <div class="panel__head">
+        <h2 id="record-heading">{{ record.get_event_type_display }} #{{ record.pk }} · {{ pet.name }}（{{ pet.pet_code }}）</h2>
+        <span class="status status--{% if current_state == 'verified' %}completed{% elif current_state == 'rejected' %}rejected{% else %}pending{% endif %}">{{ current_state_label }}</span>
+      </div>
+      {% if record.is_archived %}<p class="notice">本记录已归档：前台不显示，附件只有超级管理员可下载。</p>{% endif %}
+      <p class="muted">{{ disclaimer }}</p>
+      <a class="btn-ghost" href="{% url 'pet:console_health_revise' record.pk %}">修订（生成第 {{ current.version|add:1 }} 版）</a>
+    </section>
+
+    {% for revision in revisions %}
+      <section class="panel" aria-labelledby="revision-{{ revision.pk }}">
+        <div class="panel__head"><h2 id="revision-{{ revision.pk }}">第 {{ revision.version }} 版{% if revision.pk == current.pk %}（当前）{% endif %}</h2><span>{{ revision.state_label }}</span></div>
+        <dl class="info-list">
+          <div><dt>日期</dt><dd>{% if revision.occurred_on %}{{ revision.occurred_on|date:"Y-m-d" }}{% else %}日期未知{% endif %}</dd></div>
+          <div><dt>来源</dt><dd>{{ revision.get_source_kind_display }}{% if revision.institution_name %} · {{ revision.institution_name }}{% else %} · 机构未知{% endif %}</dd></div>
+          <div><dt>内部摘要</dt><dd>{{ revision.summary|default:"—" }}</dd></div>
+          <div><dt>内部备注</dt><dd>{{ revision.internal_note|default:"—"|linebreaksbr }}</dd></div>
+          {% if revision.change_reason %}<div><dt>修订原因</dt><dd>{{ revision.change_reason }}</dd></div>{% endif %}
+          <div><dt>录入</dt><dd>{{ revision.entered_by.username }} · {{ revision.entered_at|date:"Y-m-d H:i" }}</dd></div>
+        </dl>
+        <h3>附件</h3>
+        <ul class="mini-list">
+          {% for attachment in revision.attachments.all %}
+            <li>
+              <span>#{{ attachment.pk }} {{ attachment.original_name }} <span class="muted">{{ attachment.size|filesizeformat }}{% if attachment.is_archived %} · 已归档{% endif %}{% if attachment.recipient_visible %} · 已开放给申请人{% endif %} · 复核日期 {{ attachment.retention_review_on|date:"Y-m-d" }}</span></span>
+              <span class="action-row">
+                {% if not attachment.is_archived or request.user.is_superuser %}<a class="btn-ghost" href="{% url 'pet:console_health_download' attachment.pk %}">下载</a>{% endif %}
+                {% if revision.pk == current.pk and not attachment.is_archived %}
+                  <form method="post" action="{% url 'pet:console_health_attachment' attachment.pk %}">{% csrf_token %}
+                    {% if attachment.recipient_visible %}<button class="btn-ghost" name="action" value="visible_off">取消开放</button>
+                    {% else %}<button class="btn-ghost" name="action" value="visible_on" data-confirm="确认附件中的主人姓名、电话、住址和证件号都已遮盖？">已遮盖，开放给申请人</button>{% endif %}
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'pet:console_health_attachment' attachment.pk %}" class="inline-reason">{% csrf_token %}
+                  <label class="sr-only" for="att-reason-{{ attachment.pk }}">原因</label>
+                  <input id="att-reason-{{ attachment.pk }}" name="reason" placeholder="归档/恢复原因" required>
+                  {% if attachment.is_archived %}<button class="btn-ghost" name="action" value="restore">恢复</button>{% else %}<button class="btn-ghost btn-danger" name="action" value="archive">归档</button>{% endif %}
+                </form>
+              </span>
+            </li>
+          {% empty %}<li class="muted">无附件</li>{% endfor %}
+        </ul>
+        <h3>核验事件</h3>
+        <ul class="mini-list">
+          {% for item in revision.verifications.all %}
+            <li><span>{{ item.get_decision_display }} · {{ item.reviewed_by.username }} · {{ item.reviewed_at|date:"Y-m-d H:i" }}</span><span class="muted">{{ item.note }}</span></li>
+          {% empty %}<li class="muted">尚无核验事件（未核验）</li>{% endfor %}
+        </ul>
+      </section>
+    {% endfor %}
+  </div>
+
+  <div class="stack">
+    {% if not record.is_archived %}
+    <section class="panel" aria-labelledby="review-heading">
+      <div class="panel__head"><h2 id="review-heading">核验第 {{ current.version }} 版</h2></div>
+      {% if current.entered_by_id == request.user.pk %}<p class="notice">这一版由你录入，需由另一名管理员核验；你仍可撤销已有结论。</p>{% endif %}
+      <form class="stacked-form" method="post" action="{% url 'pet:console_health_review' record.pk %}">{% csrf_token %}
+        {{ review_form.expected_revision_id }}
+        <label for="{{ review_form.decision.id_for_label }}">{{ review_form.decision.label }}</label>{{ review_form.decision }}
+        <label for="{{ review_form.note.id_for_label }}">{{ review_form.note.label }}</label>{{ review_form.note }}
+        {% for error in review_form.note.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+        <button type="submit">记录核验结论</button>
+      </form>
+    </section>
+    {% endif %}
+    <section class="panel" aria-labelledby="archive-heading">
+      <div class="panel__head"><h2 id="archive-heading">{% if record.is_archived %}恢复记录{% else %}归档记录{% endif %}</h2></div>
+      <p class="muted">归档不删除任何内容，只是不再在前台显示。事件类型选错时，归档本记录并新建正确类型的记录，在内部备注中写明原记录编号 #{{ record.pk }}。</p>
+      <form class="stacked-form" method="post" action="{% url 'pet:console_health_archive' record.pk %}">{% csrf_token %}
+        <label for="{{ archive_form.reason.id_for_label }}">{{ archive_form.reason.label }}</label>{{ archive_form.reason }}
+        <button class="{% if record.is_archived %}{% else %}btn-ghost btn-danger{% endif %}" type="submit">{% if record.is_archived %}恢复{% else %}归档{% endif %}</button>
+      </form>
+    </section>
+    <section class="panel" aria-labelledby="logs-heading">
+      <div class="panel__head"><h2 id="logs-heading">操作日志</h2></div>
+      <ul class="mini-list">
+        {% for log in record_logs %}<li><span>{{ log.get_action_display }} · {{ log.actor.username }}</span><span class="muted">{{ log.from_state }}→{{ log.to_state }} · {{ log.created_at|date:"Y-m-d H:i" }}{% if log.reason %} · {{ log.reason }}{% endif %}</span></li>{% endfor %}
+      </ul>
+      <h3>附件访问日志（最近 50 条）</h3>
+      <ul class="mini-list">
+        {% for log in access_logs %}<li><span>{{ log.get_action_display }} #{{ log.requested_id }} · {{ log.user.username|default:"匿名" }}</span><span class="muted">{{ log.get_result_display }}{% if log.reason %}（{{ log.reason }}）{% endif %} · {{ log.created_at|date:"Y-m-d H:i" }}</span></li>{% empty %}<li class="muted">暂无</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}发现宠物 · Hello Greeting{% endblock %}
+{% block content %}
+<header class="page-banner">
+  <div>
+    <p class="eyebrow">发现宠物</p>
+    <h1>找到与你合拍的小伙伴</h1>
+    <p>按分类、品种、价值和成色挑选，了解它们的性格、地区和健康资料。</p>
+  </div>
+  <div class="page-banner__art" aria-hidden="true"><span></span><span></span><span></span></div>
+</header>
+
+<nav class="category-tabs" aria-label="宠物分类">
+  {% for tab in type_tabs %}
+    <a href="{{ tab.url }}#pets" {% if tab.active %}aria-current="page"{% endif %}>{{ tab.label }}<span>{{ tab.total }}</span></a>
+  {% endfor %}
+</nav>
+
+<div class="browse-layout">
+  <details class="filter-panel" open data-filter-panel>
+    <summary>筛选条件{% if active_filters %}<span class="filter-panel__count">{{ active_filters|length }}</span>{% endif %}</summary>
+    <form class="filter-form" id="pet-filters" method="get" action="#pets" data-auto-submit>
+      {% if pet_type %}<input type="hidden" name="pet_type" value="{{ pet_type }}">{% endif %}
+      <div class="filter-group filter-group--wide">
+        <label for="pet-search">搜索</label>
+        <input id="pet-search" type="search" name="q" value="{{ q }}" maxlength="50" placeholder="名字、品种、性格或地区">
+      </div>
+      <div class="filter-group">
+        <label for="pet-breed">品种</label>
+        <select id="pet-breed" name="breed">
+          <option value="">全部品种</option>
+          {% for group in breed_groups %}
+            <optgroup label="{{ group.label }}">
+              {% for item in group.breeds %}<option value="{{ item.name }}" {% if breed == item.name %}selected{% endif %}>{{ item.name }}（{{ item.total }}）</option>{% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+      {% include "filter_pills.html" with legend="分类" name="listing_type" options=listing_options current=listing_type all_label="全部" only %}
+      {% include "filter_pills.html" with legend="价值" name="price" options=price_options current=price only %}
+      {% include "filter_pills.html" with legend="成色" name="grade" options=grade_options current=grade only %}
+      {% include "filter_pills.html" with legend="性别" name="gender" options=gender_options current=gender only %}
+      <div class="filter-actions">
+        <button type="submit">应用筛选</button>
+        <a class="text-link" href="{% url 'pet:pet_list' %}">重置</a>
+      </div>
+      <p class="filter-note">成色参考：赛级 &gt; 血统级 &gt; 宠物级。演示资料的成色为示意。</p>
+    </form>
+  </details>
+
+  <section class="browse-results" id="pets" aria-labelledby="results-heading">
+    <div class="results-toolbar">
+      <div>
+        <h2 id="results-heading">小伙伴的档案</h2>
+        <p>找到 {{ paginator.count }} 只小伙伴</p>
+      </div>
+      <div class="sort-control">
+        <label for="pet-sort">排序</label>
+        <select id="pet-sort" name="sort" form="pet-filters">
+          {% for key, label in sort_options %}<option value="{% if key != 'newest' %}{{ key }}{% endif %}" {% if sort == key or not sort and key == 'newest' %}selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    {% if active_filters %}
+      <ul class="active-filters" aria-label="已选条件">
+        {% for chip in active_filters %}<li><a href="{{ chip.url }}#pets" aria-label="移除条件：{{ chip.label }}">{{ chip.label }}<span aria-hidden="true">×</span></a></li>{% endfor %}
+        <li><a class="active-filters__clear" href="{% url 'pet:pet_list' %}#pets">清除全部</a></li>
+      </ul>
+    {% endif %}
+    <div class="pet-grid">
+      {% for pet in pets %}{% include "pet_card.html" with pet=pet only %}
+      {% empty %}<div class="empty-state"><p>暂无符合条件的宠物</p><a class="text-link" href="{% url 'pet:pet_list' %}">清除筛选，看看其他小伙伴</a></div>{% endfor %}
+    </div>
+    {% include "pagination.html" %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ pet.name }}的健康摘要 · Hello Greeting{% endblock %}
+{% block extra_head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="health-summary">
+  <a class="back-link" href="{% url 'pet:pet_detail' pet.pk %}">← 查看{{ pet.name }}的资料</a>
+  <h1>{{ pet.name }}的健康摘要</h1>
+  <p class="muted">只展示事件类型、日期、来源类别、机构名称、核验状态和版本号；不含原始报告、录入人或内部备注。</p>
+  {% include "health_events.html" with show_summary_link=False %}
+</div>
+{% endblock %}

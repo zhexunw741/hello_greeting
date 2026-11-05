@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}测测你的理想萌宠 · Hello Greeting{% endblock %}
+{% block content %}
+<header class="page-heading"><div><h1>测测你的理想萌宠</h1><p>按类型和性格偏好计算规则适配分，分数只说明资料与偏好的吻合程度，不代表领养成功概率。</p></div></header>
+<form class="form-panel match-form" method="get" action="{% url 'pet:match' %}">
+  {% for field in form %}
+    <div class="match-field{% if field.errors %} has-error{% endif %}">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+  {% endfor %}
+  <div class="match-actions"><p class="match-form__note">经验与照护时间仅用于自查；现有宠物资料缺少对应需求信息，暂不计入适配分。</p><button type="submit">查看推荐</button></div>
+</form>
+<section aria-labelledby="match-heading">
+  <div class="section-heading">
+    <h2 id="match-heading">{% if paginator %}为你推荐{% else %}寻找适合你的陪伴{% endif %}</h2>
+    {% if paginator %}<p>按规则适配分、已知条件从高到低排列 · <a class="match-restart" href="{% url 'pet:match' %}">重新填写</a></p>{% endif %}
+  </div>
+  {% if paginator %}
+    {% if results and not form.cleaned_data.personality %}<p class="match-limit">本次只选择了类型：仅评估类型，未评估性格偏好；100 分只表示类型符合。</p>{% endif %}
+    <div id="pets" data-rule-version="{{ rule_version }}">
+      <div class="pet-grid">
+        {% for item in results %}{% include "pet_card.html" with pet=item.pet match_result=item only %}
+        {% empty %}<div class="empty-state"><p>暂时没有符合所选类型的上架资料，不会用其他类型的宠物凑数。</p><p><a href="{% url 'pet:match' %}">重新填写</a></p></div>{% endfor %}
+      </div>
+      {% include "pagination.html" %}
+    </div>
+  {% else %}
+    <div class="pet-grid">{% if not submitted %}<div class="empty-state">选择类型后查看推荐。</div>{% endif %}</div>
+  {% endif %}
+</section>
+{% endblock %}

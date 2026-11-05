@@ -1,0 +1,54 @@
+{% extends "console/base.html" %}
+{% block title %}{{ target.username }} · 用户管理{% endblock %}
+{% block heading %}用户管理{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:console_users' %}">← 返回用户列表</a>
+<div class="console-columns console-columns--wide">
+  <section class="panel" aria-labelledby="profile-heading">
+    <div class="panel__head"><h2 id="profile-heading">{{ target.username }}</h2>{% include "console/role_badge.html" with person=target only %}</div>
+    {% if can_manage %}
+      <form class="stacked-form" method="post">{% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">保存资料</button>
+      </form>
+    {% else %}
+      <p class="notice">这是管理员账号，只有超级管理员可以修改。</p>
+      <dl class="info-list"><div><dt>姓名</dt><dd>{{ target.first_name|default:"—" }}</dd></div><div><dt>邮箱</dt><dd>{{ target.email|default:"—" }}</dd></div><div><dt>电话</dt><dd>{{ target.phone|default:"—" }}</dd></div></dl>
+    {% endif %}
+  </section>
+
+  <div class="stack">
+    <section class="panel" aria-labelledby="account-heading">
+      <div class="panel__head"><h2 id="account-heading">账号与权限</h2></div>
+      <dl class="info-list">
+        <div><dt>注册时间</dt><dd>{{ target.date_joined|date:"Y-m-d H:i" }}</dd></div>
+        <div><dt>最近登录</dt><dd>{{ target.last_login|date:"Y-m-d H:i"|default:"从未登录" }}</dd></div>
+        <div><dt>账号状态</dt><dd>{% if target.is_active %}已启用{% else %}已禁用（无法登录）{% endif %}</dd></div>
+        <div><dt>后台资格</dt><dd>{% if target.is_superuser %}超级管理员：可进入后台并任免管理员{% elif target.is_staff %}管理员：可进入后台{% else %}无{% endif %}</dd></div>
+      </dl>
+      {% if target.pk == user.pk %}
+        <p class="muted">这是你自己的账号，不能在这里禁用或取消自己的权限。</p>
+      {% elif can_manage %}
+        <form class="action-row" method="post" action="{% url 'pet:console_user_action' target.pk %}">{% csrf_token %}
+          {% if target.is_active %}<button class="btn-ghost btn-danger" name="action" value="deactivate" data-confirm="确定禁用 {{ target.username }}？禁用后该账号无法登录。">禁用账号</button>
+          {% else %}<button class="btn-ghost" name="action" value="activate">启用账号</button>{% endif %}
+          {% if user.is_superuser and not target.is_superuser %}
+            {% if target.is_staff %}<button class="btn-ghost btn-danger" name="action" value="revoke_admin" data-confirm="确定取消 {{ target.username }} 的管理员资格？">取消管理员</button>
+            {% else %}<button name="action" value="grant_admin" data-confirm="确定将 {{ target.username }} 设为管理员？该账号将可以进入后台。">设为管理员</button>{% endif %}
+          {% endif %}
+        </form>
+        {% if not user.is_superuser %}<p class="muted">任免管理员需要超级管理员账号。</p>{% endif %}
+      {% endif %}
+    </section>
+
+    <section class="panel" aria-labelledby="apps-heading">
+      <div class="panel__head"><h2 id="apps-heading">领养申请</h2></div>
+      <ul class="mini-list">
+        {% for item in applications %}
+          <li><span><a href="{% url 'pet:console_pet_edit' item.pet.pk %}">{{ item.pet.name }}</a> <span class="muted">{{ item.create_time|date:"Y-m-d" }}</span></span><span class="status status--{{ item.status }}">{{ item.get_status_display }}</span></li>
+        {% empty %}<li class="muted">暂无申请</li>{% endfor %}
+      </ul>
+    </section>
+  </div>
+</div>
+{% endblock %}

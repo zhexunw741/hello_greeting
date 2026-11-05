@@ -1,0 +1,32 @@
+{% extends "console/base.html" %}
+{% block title %}{{ pet.name }}的健康记录{% endblock %}
+{% block heading %}健康记录{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'pet:console_pet_edit' pet.pk %}">← 返回{{ pet.name }}</a>
+<section class="panel" aria-labelledby="health-list-heading">
+  <div class="panel__head">
+    <h2 id="health-list-heading">{{ pet.name }} · Pet-ID {{ pet.pet_code }}</h2>
+    <a class="btn-ghost" href="{% url 'pet:console_health_new' pet.pk %}">新增健康记录</a>
+  </div>
+  <p class="muted">同一类型可以有多条事件（例如多次接种）。录入者不能核验自己提交的版本；只有一名管理员时记录会保持“未核验”。</p>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th scope="col">事件</th><th scope="col">日期</th><th scope="col">来源</th><th scope="col">当前版本</th><th scope="col">状态</th><th scope="col">创建</th></tr></thead>
+      <tbody>
+        {% for record in records %}
+          <tr>
+            <td><a href="{% url 'pet:console_health_detail' record.pk %}">{{ record.get_event_type_display }} #{{ record.pk }}</a>{% if record.is_archived %} <span class="status status--cancelled">已归档</span>{% endif %}</td>
+            <td>{% if record.current_revision.occurred_on %}{{ record.current_revision.occurred_on|date:"Y-m-d" }}{% else %}日期未知{% endif %}</td>
+            <td>{{ record.current_revision.get_source_kind_display }}{% if record.current_revision.institution_name %} · {{ record.current_revision.institution_name }}{% endif %}</td>
+            <td>第 {{ record.current_revision.version }} 版</td>
+            <td>{{ record.state_label }}</td>
+            <td>{{ record.created_by.username }} · {{ record.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="muted">暂无健康记录。前台显示“未知”。</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

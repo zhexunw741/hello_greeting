@@ -1,0 +1,6 @@
+[Unit]
+Description=Report Hello Greeting backup failure
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/logger -p user.err -t hello-greeting-backup "每日备份失败：查看 journalctl -u hello-greeting-backup 与 /var/backups/hello-greeting/last-backup-status.json"

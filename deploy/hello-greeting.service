@@ -1,0 +1,24 @@
+[Unit]
+Description=Hello Greeting Django application
+After=network-online.target mysql.service
+Wants=network-online.target
+
+[Service]
+User=hello-greeting
+Group=www-data
+WorkingDirectory=/srv/hello_greeting
+EnvironmentFile=/srv/hello_greeting/.env
+ExecStart=/srv/hello_greeting/.venv/bin/uwsgi --ini deploy/uwsgi.ini
+# 进程异常退出 5 秒后自动拉起；配合 enable 实现主机重启后自启。
+Restart=on-failure
+RestartSec=5
+# 新建文件组可读（www-data 的 Nginx 读取 media）；private_media 目录本身为 0700，Nginx 进不去。
+UMask=0027
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/hello_greeting/media /srv/hello_greeting/private_media
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,42 @@
+{% extends "console/base.html" %}
+{% block title %}概览{% endblock %}
+{% block heading %}概览{% endblock %}
+{% block content %}
+<section class="stat-grid" aria-label="数据概览">
+  <a class="stat-card" href="{% url 'pet:console_users' %}">
+    <span class="stat-card__label">注册用户</span><strong>{{ users.total }}</strong>
+    <span class="stat-card__meta">管理员 {{ users.admins }} · 已禁用 {{ users.disabled }}</span>
+  </a>
+  <a class="stat-card stat-card--green" href="{% url 'pet:console_pets' %}?status=available">
+    <span class="stat-card__label">上架中宠物</span><strong>{{ pets.available }}</strong>
+    <span class="stat-card__meta">共 {{ pets.total }} 只</span>
+  </a>
+  <a class="stat-card stat-card--muted" href="{% url 'pet:console_pets' %}?status=offline">
+    <span class="stat-card__label">已下架</span><strong>{{ pets.offline }}</strong>
+    <span class="stat-card__meta">已预留 {{ pets.reserved }} · 已领养 {{ pets.adopted }}</span>
+  </a>
+  <a class="stat-card stat-card--warm" href="{% url 'pet:console_applications' %}">
+    <span class="stat-card__label">待审核申请</span><strong>{{ pending }}</strong>
+    <span class="stat-card__meta">待交接 {{ awaiting_handover }} · 反馈 {{ feedback.total }} 条{% if feedback.average %} · 平均 {{ feedback.average|floatformat:1 }} 分{% endif %}</span>
+  </a>
+</section>
+
+<div class="console-columns">
+  <section class="panel" aria-labelledby="recent-apps">
+    <div class="panel__head"><h2 id="recent-apps">最新申请</h2><a href="{% url 'pet:console_applications' %}?status=all">全部 →</a></div>
+    <ul class="mini-list">
+      {% for item in recent_applications %}
+        <li><span><strong>{{ item.user.username }}</strong> 申请 <a href="{% url 'pet:console_pet_edit' item.pet.pk %}">{{ item.pet.name }}</a></span><span class="status status--{{ item.status }}">{{ item.get_status_display }}</span></li>
+      {% empty %}<li class="muted">暂无申请</li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel" aria-labelledby="recent-users">
+    <div class="panel__head"><h2 id="recent-users">新注册用户</h2><a href="{% url 'pet:console_users' %}">全部 →</a></div>
+    <ul class="mini-list">
+      {% for item in recent_users %}
+        <li><span><a href="{% url 'pet:console_user_edit' item.pk %}">{{ item.username }}</a> <span class="muted">{{ item.date_joined|date:"Y-m-d" }}</span></span>{% include "console/role_badge.html" with person=item only %}</li>
+      {% empty %}<li class="muted">暂无用户</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

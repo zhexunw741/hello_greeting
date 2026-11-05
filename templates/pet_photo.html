@@ -1,0 +1,20 @@
+{% comment %}size="detail"：详情页完整显示（不裁切，可点开大图）；默认是列表卡片用的缩小副本。{% endcomment %}
+{% if size == "detail" %}{% with photo_url=pet.display_detail_url %}
+<div class="pet-photo-frame pet-photo-frame--full">
+  {% if photo_url %}
+    {% if pet.has_detail_copy %}<a class="pet-photo-link" href="{{ photo_url }}" target="_blank" rel="noopener" aria-label="查看{{ pet.name }}的大图">{% endif %}<img class="pet-photo" src="{{ photo_url }}" alt="{{ pet.name }}的照片" data-pet-image><span class="photo-placeholder" hidden>暂无照片</span>{% if pet.has_detail_copy %}</a>{% endif %}
+  {% else %}
+    <span class="photo-placeholder">暂无照片</span>
+  {% endif %}
+</div>
+{% if pet.has_detail_copy %}<p class="muted pet-photo-hint"><a href="{{ photo_url }}" target="_blank" rel="noopener">查看大图</a></p>{% endif %}
+{% endwith %}{% else %}{% with photo_url=pet.display_card_url %}
+<div class="pet-photo-frame">
+  {% if photo_url %}
+    <img class="pet-photo" src="{{ photo_url }}" alt="{{ pet.name }}的照片" loading="lazy" data-pet-image>
+    <span class="photo-placeholder" hidden>暂无照片</span>
+  {% else %}
+    <span class="photo-placeholder">暂无照片</span>
+  {% endif %}
+</div>
+{% endwith %}{% endif %}
